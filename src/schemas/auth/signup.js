@@ -1,8 +1,7 @@
 import * as yup from "yup";
 import { differenceInYears } from "date-fns";
 import { requiredTel } from "../tel";
-
-const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/;
+import { passwordSchema } from "./password";
 
 export const SignUpSchema = yup.object().shape({
   companyName: yup.string().nullable(),
@@ -18,14 +17,7 @@ export const SignUpSchema = yup.object().shape({
       "Para registrarse, debe tener al menos 18 años",
       (value) => differenceInYears(new Date(), new Date(value)) >= 18
     ),
-  password: yup
-    .string()
-    .min(8, "La contraseña debe tener al menos 8 caracteres")
-    .matches(
-      passwordRegex,
-      "La contraseña debe tener al menos una mayúscula, una minúscula y un número"
-    )
-    .required("La contraseña es requerida"),
+  password: passwordSchema.required("La contraseña es requerida"),
   confirmPassword: yup
     .string()
     .transform((x) => (x === "" ? undefined : x))
