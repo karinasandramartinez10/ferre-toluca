@@ -23,7 +23,7 @@ import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { SignUpSchema } from "../../../schemas/auth/signup";
 import { getApiErrorMessage } from "../../../utils/apiError";
-import { TEL_COUNTRY } from "../../../constants/tel";
+import PhoneInput from "../../../components/inputs/PhoneInput";
 
 import { AlternateEmailOutlined, Visibility, VisibilityOff } from "@mui/icons-material";
 import { useState, useEffect } from "react";
@@ -32,7 +32,6 @@ import useResponsive from "../../../hooks/use-responsive";
 import Image from "next/image";
 import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFnsV3";
-import { MuiTelInput } from "mui-tel-input";
 import { useRouter } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useQuery } from "@tanstack/react-query";
@@ -382,16 +381,12 @@ const SignUp = ({ token }) => {
                     fullWidth
                     render={({ field: { value, onChange }, fieldState: { error } }) => {
                       return (
-                        <MuiTelInput
-                          disableFormatting
-                          disableDropdown
-                          forceCallingCode
-                          defaultCountry={TEL_COUNTRY}
+                        <PhoneInput
                           value={value}
                           onChange={onChange}
                           variant="outlined"
                           fullWidth
-                          name="Teléfono"
+                          label="Teléfono"
                           error={!!error}
                           helperText={error?.message && error.message}
                           InputProps={{

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SnackbarProvider } from "notistack";
 import ContactPage from "../../app/(main)/contact/ContactPage";
@@ -41,13 +41,14 @@ describe("Formulario de contacto: teléfono", () => {
     expect(vi.mocked(submitContactRequest).mock.calls[0][0].phoneNumber).toBe("+525512345678");
   });
 
-  it("no ofrece selector de país", () => {
-    const { container } = renderPage();
-    expect(container.querySelector("button.MuiTelInput-IconButton")).toBeNull();
+  it("no ofrece selector de país y muestra el +52 fijo", () => {
+    renderPage();
+    const field = screen.getByLabelText(/Teléfono/i).closest(".MuiTextField-root") as HTMLElement;
+    expect(within(field).queryByRole("button")).toBeNull();
+    expect(within(field).queryByRole("combobox")).toBeNull();
+    expect(within(field).getByText("+52")).toBeInTheDocument();
   });
 
-  // forceCallingCode deja "+52" en el input al borrar, no "". Sin el transform del
-  // schema, un teléfono opcional borrado bloquearía el envío del formulario.
   it("permite enviar tras escribir y borrar el teléfono opcional", async () => {
     const user = userEvent.setup();
     renderPage();
