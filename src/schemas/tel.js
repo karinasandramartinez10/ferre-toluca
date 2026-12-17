@@ -4,8 +4,6 @@ import { TEL_COUNTRY } from "../constants/tel";
 
 const INVALID_TEL = "El teléfono no es válido";
 
-// forceCallingCode deja "+52" en el input cuando el usuario borra lo que escribió,
-// así que un campo vacío llega aquí como el prefijo suelto, no como "".
 const CALLING_CODE_ONLY = `+${getCountryCallingCode(TEL_COUNTRY)}`;
 
 const emptyToNull = (value) => (value === "" || value === CALLING_CODE_ONLY ? null : value);

@@ -5,11 +5,10 @@ import { Box, TextField, Typography, Stack, Grid } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { MuiTelInput } from "mui-tel-input";
 import { useSnackbar } from "notistack";
 import { submitContactRequest } from "../../../api/contactRequests";
 import { ContactSchema } from "../../../schemas/contact";
-import { TEL_COUNTRY } from "../../../constants/tel";
+import PhoneInput from "../../../components/inputs/PhoneInput";
 
 const ContactPage = () => {
   const [submitting, setSubmitting] = useState(false);
@@ -144,11 +143,7 @@ const ContactPage = () => {
             name="phoneNumber"
             control={control}
             render={({ field: { value, onChange }, fieldState: { error } }) => (
-              <MuiTelInput
-                disableFormatting
-                disableDropdown
-                forceCallingCode
-                defaultCountry={TEL_COUNTRY}
+              <PhoneInput
                 value={value}
                 onChange={onChange}
                 variant="outlined"
