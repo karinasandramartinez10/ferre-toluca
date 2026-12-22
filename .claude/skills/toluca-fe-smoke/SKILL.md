@@ -60,7 +60,7 @@ Matriz en `<scratchpad>/smoke-<rama>/matriz.md`: Entorno · Cuentas (sin contras
 
 Carga las herramientas `mcp__playwright__browser_*` con ToolSearch en una sola llamada.
 - **Espera a que cargue** antes de llenar formularios: Next en dev compila cada ruta en su primera visita. Usa `browser_wait_for` sobre un texto de la página, no un sleep.
-- **Redirecciones del middleware** (`src/middleware.js`): ruta de auth con sesión o ruta admin sin rol → `/`; `/user/*` sin rol `user` o superadmin sin rol → `/admin/quotes`; privada sin sesión → `/auth/login?callbackUrl=…`. Caer en `/` sin querer casi siempre es que no hay sesión: revisa `/api/auth/session`.
+- **Redirecciones del proxy** (`src/proxy.js`): ruta de auth con sesión o ruta admin sin rol → `/`; `/user/*` sin rol `user` o superadmin sin rol → `/admin/quotes`; privada sin sesión → `/auth/login?callbackUrl=…`. Caer en `/` sin querer casi siempre es que no hay sesión: revisa `/api/auth/session`.
 - **Login**: `/auth/login`, email y contraseña, "Iniciar sesión". next-auth responde 200 aunque falle: la prueba es `session.user` en `/api/auth/session`.
 - **Un rol a la vez**: un contexto comparte cookie. Login A → actúa → logout (botón real) → sesión vacía → login B.
 - **MUI + RHF**: clics reales y escritura secuencial; los setters nativos no propagan a RHF. Los `Select` se eligen con clic en la opción.

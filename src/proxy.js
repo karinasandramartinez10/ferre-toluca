@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { classifyRoute, DEFAULT_ADMIN_LOGIN_REDIRECT, DEFAULT_LOGIN_REDIRECT } from "./routes";
 import { auth } from "./auth";
 
-export default async function middleware(req) {
+export default async function proxy(req) {
   const { nextUrl } = req;
 
   const session = await auth();

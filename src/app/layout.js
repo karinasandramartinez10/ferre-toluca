@@ -2,7 +2,7 @@ import { Inter, Montserrat } from "next/font/google";
 import "./globals.css";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v13-appRouter";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import Providers from "../providers/providers";
 import { SessionProvider } from "next-auth/react";
 import GlobalAuthWatcher from "../components/GlobalAuthWatcher";
@@ -27,7 +27,7 @@ export const metadata = {
 
 // Sin `auth()` aquí: leería cookies y volvería dinámico todo el árbol, rompiendo
 // la generación on-demand de las rutas estáticas (/product/[id] con ids nuevos).
-// SessionProvider resuelve la sesión en cliente; el middleware sigue protegiendo rutas.
+// SessionProvider resuelve la sesión en cliente; el proxy sigue protegiendo rutas.
 export default function RootLayout({ children }) {
   return (
     <html lang="es">

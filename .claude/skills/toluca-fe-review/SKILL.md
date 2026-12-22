@@ -1,6 +1,6 @@
 ---
 name: toluca-fe-review
-description: Revisión post-implementación del FE de Ferretera Toluca (Next 14 App Router, MUI 5 + sx, TanStack Query, next-auth 5 beta con refresh tokens, Vitest). Corre primero el gate (lint, Vitest, tsc), manda a un revisor independiente (subagente) a recorrer el checklist del repo (capas, datos, auth y middleware, styling con el tema, TypeScript, copy, seguridad, pruebas, comentarios), verifica cada hallazgo en el código y reporta con severidad 🔴🟡🟢 + archivo:línea + arreglo. Úsala cuando digan "checa lo que hicimos", "revisa antes del commit", "review antes del PR", "detecta smells", "revisa el código", o como paso obligatorio antes de /stage. Para diseñar antes de escribir usa toluca-fe-architect.
+description: Revisión post-implementación del FE de Ferretera Toluca (Next 16 App Router, React 19, MUI 5 + sx, TanStack Query, next-auth 5 beta con refresh tokens, Vitest). Corre primero el gate (lint, Vitest, tsc), manda a un revisor independiente (subagente) a recorrer el checklist del repo (capas, datos, auth y proxy, styling con el tema, TypeScript, copy, seguridad, pruebas, comentarios), verifica cada hallazgo en el código y reporta con severidad 🔴🟡🟢 + archivo:línea + arreglo. Úsala cuando digan "checa lo que hicimos", "revisa antes del commit", "review antes del PR", "detecta smells", "revisa el código", o como paso obligatorio antes de /stage. Para diseñar antes de escribir usa toluca-fe-architect.
 argument-hint: <archivos, área o rama; vacío = diff de la rama contra main + archivos nuevos>
 ---
 
@@ -23,7 +23,7 @@ Las reglas del repo viven en `CLAUDE.md` (mapa de carpetas, reglas de abstracci�
    ```bash
    npm run lint && npm run test:run && npx tsc --noEmit
    ```
-   No hay script de typecheck: `tsc --noEmit` va directo (`strict: false`). Si `tsc` ya fallaba en `main`, solo bloquean los errores nuevos (compara contra `main`). Nunca corras `next build` con `next dev` arriba: comparten `.next` y lo truena. El CI (`.github/workflows/ci.yml`) corre lint, `test:run` y build. Si algo falla, se arregla antes de revisar.
+   No hay script de typecheck: `tsc --noEmit` va directo (`strict: false`). Si `tsc` ya fallaba en `main`, solo bloquean los errores nuevos (compara contra `main`). Nunca corras `next build` con `next dev` arriba: comparten `.next` y lo truena. El CI (`.github/workflows/ci.yml`) corre lint, `test:run` y build. `next build` revisa tipos con `tsconfig.build.json`, que deja fuera las pruebas. Las reglas de React Compiler en ESLint están en warning hasta FER-247: no agregues avisos nuevos. Si algo falla, se arregla antes de revisar.
 3. **Revisor independiente.** Quien escribió el código no se revisa a sí mismo: lanza un subagente `general-purpose` de solo lectura con el alcance, este checklist y `CLAUDE.md`. Pídele hallazgos con archivo:línea, principio violado y arreglo concreto, y que use CodeGraph (`codegraph_context`, `codegraph_impact`) para el impacto. No le pases tus conclusiones.
 4. **Verifica cada hallazgo.** Ábrelo en el código. Si es real, conserva o ajusta su severidad; si no, descártalo y di por qué. Nunca reportes algo que no viste.
 5. **Reporta y aplica.** Los arreglos triviales (un comentario sobrante, un `async` sin `await`) se aplican y se anotan; los grandes o con decisión abierta se reportan primero y esperan aprobación.
@@ -65,9 +65,9 @@ Las reglas del repo viven en `CLAUDE.md` (mapa de carpetas, reglas de abstracci�
 - [ ] `size` alto como parche de paginación → deuda que se reporta; en admin el patrón es server-side (`useServerPagination`).
 - [ ] Re-derivar lo que el BE manda (precio efectivo `appliedTier`, totales, estatus, promoción vigente).
 
-### 6. Auth, sesión y middleware (propio de Toluca)
+### 6. Auth, sesión y proxy (propio de Toluca)
 - [ ] Página nueva: `classifyRoute` (`src/routes.js`) la clasifica bien y `src/__tests__/routes/guardedPages.test.ts` la cubre. Ruta solo de superadmin → en `superAdminPrefixes`. Pública → en `publicRoutes`.
-- [ ] Protección de ruta hecha en el componente en vez de `src/middleware.js`; esconder un botón no es seguridad.
+- [ ] Protección de ruta hecha en el componente en vez de `src/proxy.js`; esconder un botón no es seguridad.
 - [ ] `auth()` en el root layout → 🔴: vuelve dinámico todo el árbol y truena `/product/[id]` on-demand.
 - [ ] El `refresh_token` vive en la raíz del JWT, nunca en `token.data` (lo expone el `session` callback). Nada de `signOut()` dentro del `jwt` callback (bucle).
 - [ ] Logout de usuario → `logout()` de `src/lib/logout.ts` (revoca la sesión, limpia el token y hace `signOut`). `signOut` directo solo para sesiones ya muertas (`GlobalAuthWatcher`).

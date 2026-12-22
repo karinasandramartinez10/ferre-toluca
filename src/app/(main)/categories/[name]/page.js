@@ -1,8 +1,7 @@
 import { getCategoriesServer } from "../../../../actions/categories";
-import { revalidateTimes } from "../../../../constants/revalidation";
 import CategoryProductsPage from "./CategoryProductsPage";
 
-export const revalidate = revalidateTimes.DEFAULT;
+export const revalidate = false;
 
 export async function generateStaticParams() {
   if (process.env.VERCEL_ENV === "preview") return [];

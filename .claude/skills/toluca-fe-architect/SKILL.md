@@ -1,6 +1,6 @@
 ---
 name: toluca-fe-architect
-description: Arquitecto del FE de Ferretera Toluca (Next 14 App Router, React 18, MUI 5 + sx, TanStack Query, next-auth 5 beta con refresh tokens y revocación de sesión). Diseño antes de escribir y guía de refactor - hace pre-flight en todo el repo para reusar lo que existe, decide RSC contra client, dónde viven los datos (actions, api, hooks, queryKeys), cómo encaja con auth y el middleware y con el tema de MUI, y propone el plan con severidad por hallazgo, pase de extracción y pruebas. Úsala cuando digan "diseña…", "cómo abordamos…", "haz el plan…", "refactoriza…", "revisa la arquitectura de X", o al empezar un ticket. Para revisar código ya escrito usa toluca-fe-review.
+description: Arquitecto del FE de Ferretera Toluca (Next 16 App Router, React 19, MUI 5 + sx, TanStack Query, next-auth 5 beta con refresh tokens y revocación de sesión). Diseño antes de escribir y guía de refactor - hace pre-flight en todo el repo para reusar lo que existe, decide RSC contra client, dónde viven los datos (actions, api, hooks, queryKeys), cómo encaja con auth y el proxy y con el tema de MUI, y propone el plan con severidad por hallazgo, pase de extracción y pruebas. Úsala cuando digan "diseña…", "cómo abordamos…", "haz el plan…", "refactoriza…", "revisa la arquitectura de X", o al empezar un ticket. Para revisar código ya escrito usa toluca-fe-review.
 argument-hint: <ticket, archivo/área o pregunta de diseño o refactor>
 ---
 
@@ -21,7 +21,7 @@ Page (RSC) → Feature (client) → Presentacional → hook de React Query → f
                                                      ↓ onSuccess
                                               invalidación (queryKeys) → UI
 src/actions/   fetch desde servidor (catálogo, SSG/ISR, revalidate.ts)
-src/middleware.js + src/routes.js   quién entra a qué ruta
+src/proxy.js + src/routes.js        quién entra a qué ruta (Next 16: proxy, antes middleware)
 src/auth.js + src/lib/refreshSession.js   sesión JWT, rotación del refresh
 ```
 
@@ -37,7 +37,8 @@ src/auth.js + src/lib/refreshSession.js   sesión JWT, rotación del refresh
 ### RSC contra client
 - Página = RSC delgada por defecto; `"use client"` solo donde hay estado, efectos, eventos o hooks de MUI/RHF/Query.
 - Datos públicos del catálogo que ayudan a SEO → `src/actions/` desde RSC, con `revalidate`/`generateStaticParams` como los hermanos (`product/[id]`, `brands/[name]`). En preview (`VERCEL_ENV === "preview"`) `generateStaticParams` devuelve `[]`.
-- **Nunca `auth()` en el root layout**: lee cookies, vuelve dinámico todo el árbol y truena `/product/[id]` on-demand. La sesión en cliente la resuelve `SessionProvider`; el guard vive en el middleware.
+- **Nunca `auth()` en el root layout**: lee cookies, vuelve dinámico todo el árbol y truena `/product/[id]` on-demand. La sesión en cliente la resuelve `SessionProvider`; el guard vive en el proxy (`src/proxy.js`).
+- Next 16: `params` y `searchParams` son promesas (`const { id } = await params`), y la config de segmento va literal (`export const revalidate = false`, no una constante importada).
 - Lo que depende del usuario (favoritos, tier, carrito, cotizaciones) va en client con React Query.
 
 ### Datos
@@ -46,7 +47,7 @@ src/auth.js + src/lib/refreshSession.js   sesión JWT, rotación del refresh
 - Admin paginado server-side (`useServerPagination` + DataGrid `paginationMode="server"`); un `size` alto es deuda, no solución.
 - Lo que el BE calcula (precio efectivo, promoción vigente, totales, estatus) no se recalcula en el FE.
 
-### Auth y middleware
+### Auth y proxy
 - Rutas: `classifyRoute` en `src/routes.js` decide por prefijo (`/admin` → admin, `superAdminPrefixes` → superadmin, `/user` → user, `publicRoutes`, resto privado). Página nueva = decidir su clase + que `guardedPages.test.ts` la cubra.
 - Sesión: access 2 h, refresh rotado en el `jwt` callback (`refreshSession.js`), reintento único de 401 en `privateApi`, revocación detectada con `useSessionRevocationCheck`. Logout de usuario con `lib/logout.ts`. No inventes otro camino para el token: el espejo es `lib/authToken.ts`.
 - El refresh nunca llega al navegador (raíz del JWT, no `token.data`).
@@ -86,4 +87,4 @@ src/auth.js + src/lib/refreshSession.js   sesión JWT, rotación del refresh
 - Dos usos concretos antes de abstraer; ante dos enfoques equivalentes, el más simple.
 - No agregues comentarios, JSDoc ni tipos a código que no cambias.
 - No asumas paridad con Texcoco (`~/Documents/freelancer/ferretera`): comparten origen pero divergen (Toluca tiene tiers, promociones, invitaciones, contacto, refresh y sesiones).
-- Consulta Context7 antes de recomendar APIs de Next 14, MUI 5, TanStack Query 5, next-auth 5, RHF o Yup.
+- Consulta Context7 antes de recomendar APIs de Next 16, React 19, MUI 5, TanStack Query 5, next-auth 5, RHF o Yup.
