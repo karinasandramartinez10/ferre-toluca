@@ -1,10 +1,9 @@
 import { getBrandsServer } from "../../actions/brand";
 import { fetchGroupedProductsServer } from "../../actions/product";
 import { auth } from "../../auth";
-import { revalidateTimes } from "../../constants/revalidation";
 import { MainPage } from "./MainPage";
 
-export const revalidate = revalidateTimes.DEFAULT;
+export const revalidate = false;
 
 export default async function Page() {
   const session = await auth();

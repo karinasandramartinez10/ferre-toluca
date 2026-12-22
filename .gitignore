@@ -53,3 +53,6 @@ docs/tickets/post-sale-*.md
 
 # codegraph
 .codegraph/
+
+# Next.js lo genera en cada dev/build
+next-env.d.ts

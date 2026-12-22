@@ -47,8 +47,8 @@ describe("classifyRoute", () => {
   });
 });
 
-describe("middleware matcher", () => {
-  const source = readFileSync(path.join(process.cwd(), "src/middleware.js"), "utf8");
+describe("proxy matcher", () => {
+  const source = readFileSync(path.join(process.cwd(), "src/proxy.js"), "utf8");
 
   it.each(["/admin/:path*", "/user/:path*"])(
     "corre siempre en %s, aunque la ruta termine en .algo",
